@@ -1,0 +1,336 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          %macro rollingRegression(start,final,freq,lag,tvar,stkid,dep,indep,dataname,outname);
+5          %let start=%sysfunc(intnx(&freq,&start,0,e));
+6          %let final=%sysfunc(intnx(&freq,&final,0,e));
+7          %let N=%sysfunc(intck(&freq,&start,&final));
+8          *;
+9          ods noresults;
+10         ods exclude all;
+11         ods graphics off;
+12         *�����ʱ�ĵ�;
+13         proc datasets nolist lib=work;
+14           delete all_ds oreg_ds1;
+15         quit;
+16         *Run the loop;
+17         %do i=0 %to &N;
+18
+19         	*Define the regression window;
+20         	%let date1=%sysfunc(intnx(&freq,&start,%eval(&i-1),e));
+21         	%let date2=%sysfunc(intnx(&freq,&start,%eval(&i-&lag),b));
+22
+23         	*make sure the loop start with a empty  dataset;
+24         	proc sort data=&dataname;
+25         		by &stkid;
+26         	run;
+27         	*run the regression;
+28         	proc reg noprint data=&dataname outest=oreg_ds1 edf;
+29         		where &tvar between &date2 and &date1;
+30         		model &dep=&indep;
+31         		by &stkid;
+32         	run;
+33
+34         	*store the main results;
+35         	data oreg_ds1;
+36         		set oreg_ds1;
+37         		date1=&date1;
+38         		date2=&date2;
+39         		rename intercept=alpha;
+40         		format date1 date2 YYMMDD10.;
+41         	run;
+42
+43         	*;
+44         	proc datasets lib=work;
+45           		append base=all_ds data=oreg_ds1;
+46         	run;
+47         %end;
+48         data &outname;
+49           set all_ds;
+50         run;
+51         proc datasets nolist lib=work;
+52         	delete all_ds oreg_ds1;
+53         quit;
+54         *;
+55         ods graphics on;
+56         ods exclude none;
+57         ods results;
+58         %mend rollingRegression;
+59
+60         /* caller: mock monthly returns for 3 bonds, 18 months */
+61         data panel;
+62           do secid=1 to 3;
+63             do m=1 to 18;
+64               trdmon=intnx('month','01jan2010'd,m-1,'e');
+65               mkt=round(sin(m*1.3)*2,0.001);
+66               ret=round(0.5+secid*0.3*mkt+cos(m*secid)*0.4,0.001);
+67               output;
+68             end;
+69           end;
+70           format trdmon yymmdd10.;
+71           drop m;
+72         run;
+
+NOTE: The data set WORK.PANEL has 54 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+73
+74         %rollingRegression('31dec2010'd,'30apr2011'd,month,6,trdmon,secid,ret,mkt,panel,roll_out);
+NOTE: ODS Graphics is OFF.
+NOTE: The file WORK.ALL_DS (memtype=DATA) was not found, but appears on a DELETE statement.
+NOTE: The file WORK.OREG_DS1 (memtype=DATA) was not found, but appears on a DELETE statement.
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 54 observations read from the data set WORK.PANEL.
+NOTE: The data set WORK.PANEL has 54 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.OREG_DS1 has 3 observations and 12 variables.
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 3 observations read from the data set WORK.OREG_DS1.
+NOTE: The data set WORK.OREG_DS1 has 3 observations and 14 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: 
+                       Directory
+
+       Libref             WORK
+       Engine             PARQUET
+       Physical Name      /tmp/work/r_1c5f8b8a8d62455296bccde5be88fa3e/work/12b9dc75-5633-4076-a2a6-e5d10fc88548
+       Filename           /tmp/work/r_1c5f8b8a8d62455296bccde5be88fa3e/work/12b9dc75-5633-4076-a2a6-e5d10fc88548
+
+       #    Name                             Member Type  File Size  Last Modified
+       --------------------------------------------------------------------------------
+       1    OREG_DS1                         DATA               9KB  12/14/2026 21:18:17
+       2    PANEL                            DATA               4KB  12/14/2026 21:18:17
+
+NOTE: Appending WORK.OREG_DS1 to WORK.ALL_DS.
+NOTE: BASE data set does not exist. DATA file is being copied to BASE file.
+NOTE: There were 3 observations read from the data set WORK.OREG_DS1.
+NOTE: The data set WORK.ALL_DS has 3 observations and 14 variables.
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 54 observations read from the data set WORK.PANEL.
+NOTE: The data set WORK.PANEL has 54 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.OREG_DS1 has 3 observations and 12 variables.
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 3 observations read from the data set WORK.OREG_DS1.
+NOTE: The data set WORK.OREG_DS1 has 3 observations and 14 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: 
+                       Directory
+
+       Libref             WORK
+       Engine             PARQUET
+       Physical Name      /tmp/work/r_1c5f8b8a8d62455296bccde5be88fa3e/work/12b9dc75-5633-4076-a2a6-e5d10fc88548
+       Filename           /tmp/work/r_1c5f8b8a8d62455296bccde5be88fa3e/work/12b9dc75-5633-4076-a2a6-e5d10fc88548
+
+       #    Name                             Member Type  File Size  Last Modified
+       --------------------------------------------------------------------------------
+       1    ALL_DS                           DATA               9KB  12/14/2026 21:18:17
+       2    OREG_DS1                         DATA               9KB  12/14/2026 21:18:17
+       3    PANEL                            DATA               4KB  12/14/2026 21:18:17
+
+NOTE: Appending WORK.OREG_DS1 to WORK.ALL_DS.
+NOTE: There were 3 observations read from the data set WORK.OREG_DS1.
+NOTE: 3 observations added.
+NOTE: The data set WORK.ALL_DS has 6 observations and 14 variables.
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 54 observations read from the data set WORK.PANEL.
+NOTE: The data set WORK.PANEL has 54 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.OREG_DS1 has 3 observations and 12 variables.
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 3 observations read from the data set WORK.OREG_DS1.
+NOTE: The data set WORK.OREG_DS1 has 3 observations and 14 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: 
+                       Directory
+
+       Libref             WORK
+       Engine             PARQUET
+       Physical Name      /tmp/work/r_1c5f8b8a8d62455296bccde5be88fa3e/work/12b9dc75-5633-4076-a2a6-e5d10fc88548
+       Filename           /tmp/work/r_1c5f8b8a8d62455296bccde5be88fa3e/work/12b9dc75-5633-4076-a2a6-e5d10fc88548
+
+       #    Name                             Member Type  File Size  Last Modified
+       --------------------------------------------------------------------------------
+       1    ALL_DS                           DATA               9KB  12/14/2026 21:18:17
+       2    OREG_DS1                         DATA               9KB  12/14/2026 21:18:17
+       3    PANEL                            DATA               4KB  12/14/2026 21:18:17
+
+NOTE: Appending WORK.OREG_DS1 to WORK.ALL_DS.
+NOTE: There were 3 observations read from the data set WORK.OREG_DS1.
+NOTE: 3 observations added.
+NOTE: The data set WORK.ALL_DS has 9 observations and 14 variables.
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 54 observations read from the data set WORK.PANEL.
+NOTE: The data set WORK.PANEL has 54 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.OREG_DS1 has 3 observations and 12 variables.
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 3 observations read from the data set WORK.OREG_DS1.
+NOTE: The data set WORK.OREG_DS1 has 3 observations and 14 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: 
+                       Directory
+
+       Libref             WORK
+       Engine             PARQUET
+       Physical Name      /tmp/work/r_1c5f8b8a8d62455296bccde5be88fa3e/work/12b9dc75-5633-4076-a2a6-e5d10fc88548
+       Filename           /tmp/work/r_1c5f8b8a8d62455296bccde5be88fa3e/work/12b9dc75-5633-4076-a2a6-e5d10fc88548
+
+       #    Name                             Member Type  File Size  Last Modified
+       --------------------------------------------------------------------------------
+       1    ALL_DS                           DATA              10KB  12/14/2026 21:18:17
+       2    OREG_DS1                         DATA               9KB  12/14/2026 21:18:17
+       3    PANEL                            DATA               4KB  12/14/2026 21:18:17
+
+NOTE: Appending WORK.OREG_DS1 to WORK.ALL_DS.
+NOTE: There were 3 observations read from the data set WORK.OREG_DS1.
+NOTE: 3 observations added.
+NOTE: The data set WORK.ALL_DS has 12 observations and 14 variables.
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 54 observations read from the data set WORK.PANEL.
+NOTE: The data set WORK.PANEL has 54 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK.OREG_DS1 has 3 observations and 12 variables.
+NOTE: PROCEDURE REG used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 3 observations read from the data set WORK.OREG_DS1.
+NOTE: The data set WORK.OREG_DS1 has 3 observations and 14 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: 
+                       Directory
+
+       Libref             WORK
+       Engine             PARQUET
+       Physical Name      /tmp/work/r_1c5f8b8a8d62455296bccde5be88fa3e/work/12b9dc75-5633-4076-a2a6-e5d10fc88548
+       Filename           /tmp/work/r_1c5f8b8a8d62455296bccde5be88fa3e/work/12b9dc75-5633-4076-a2a6-e5d10fc88548
+
+       #    Name                             Member Type  File Size  Last Modified
+       --------------------------------------------------------------------------------
+       1    ALL_DS                           DATA              10KB  12/14/2026 21:18:17
+       2    OREG_DS1                         DATA               9KB  12/14/2026 21:18:17
+       3    PANEL                            DATA               4KB  12/14/2026 21:18:17
+
+NOTE: Appending WORK.OREG_DS1 to WORK.ALL_DS.
+NOTE: There were 3 observations read from the data set WORK.OREG_DS1.
+NOTE: 3 observations added.
+NOTE: The data set WORK.ALL_DS has 15 observations and 14 variables.
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 15 observations read from the data set WORK.ALL_DS.
+NOTE: The data set WORK.ROLL_OUT has 15 observations and 14 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Deleting WORK.ALL_DS (memtype=DATA).
+NOTE: Deleting WORK.OREG_DS1 (memtype=DATA).
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: ODS Graphics is ON (format=SVG).
+75
+76         proc print data=roll_out noobs;
+77           var secid date2 date1 alpha mkt;
+78         run;
+
+NOTE: There were 15 observations read from the data set WORK.ROLL_OUT.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

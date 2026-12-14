@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_macro_catnme_getvars",
+  "source_file": "doublesort.sas",
+  "source_blob_sha": "3281bb9f0c7332ec196f7326c066c174688ce046",
+  "source_commit": "4ad08d2dbdaec0fa5374a55b8bbdda9c0eec7743",
+  "notes": "catnme and getvars macros verbatim from doublesort.sas plus a caller on a 3-row mock dataset"
+}

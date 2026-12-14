@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_macro_simplesum",
+  "source_file": "doublesort.sas",
+  "source_blob_sha": "3281bb9f0c7332ec196f7326c066c174688ce046",
+  "source_commit": "4ad08d2dbdaec0fa5374a55b8bbdda9c0eec7743",
+  "notes": "simpleSum macro (first macro of doublesort.sas) verbatim plus a caller on 40 mock rows"
+}

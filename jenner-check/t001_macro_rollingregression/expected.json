@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-14T21:18:28.003618Z",
+  "_captured_run_id": "r_1c5f8b8a8d62455296bccde5be88fa3e",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.PANEL has 54 observations and 4 variables.",
+    "NOTE: The data set WORK.PANEL has 54 observations and 4 variables.",
+    "NOTE: The data set WORK.OREG_DS1 has 3 observations and 12 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
