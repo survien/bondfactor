@@ -1,0 +1,7 @@
+
+Column Name
+--------------------------------
+secid
+trdmon
+rating1
+mretn

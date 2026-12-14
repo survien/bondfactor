@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_macro_rollingregression",
+  "source_file": "rollingRegression.sas",
+  "source_blob_sha": "50b874b708d183845724acbd13ffe35dee350230",
+  "source_commit": "4ad08d2dbdaec0fa5374a55b8bbdda9c0eec7743",
+  "notes": "rollingRegression macro verbatim plus a caller on a mock 3-bond x 18-month return panel; 5 rolling 6-month windows"
+}

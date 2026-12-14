@@ -1,0 +1,17 @@
+{
+  "_captured_at": "2026-12-14T21:18:41.270508Z",
+  "_captured_run_id": "r_dd2c3e834e894194ab7ebfd50cd035f2",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.BONDS has 3 observations and 4 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

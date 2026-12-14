@@ -1,0 +1,125 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          %macro simpleSum(dataset,varlist,outnme);
+5          data &outnme; set _null_;
+6             format varnme $15. obs best12. mu best12. min best12. max best12. sd best12. skewness best12.
+7             kurtosis best12. p1 best12. p5 best12. p25 best12. p50 best12. p75 best12.
+8             p95 best12. p99 best12.;
+9          run;
+10         %let Num=%sysfunc(countw(&varlist));
+11         %do i=1 %to &Num;
+12         %let tmpvar=%scan(&varlist,&i);
+13         proc means data=&dataset noprint;
+14         var &tmpvar;
+15         output out=_summary(drop=_type_ _freq_) n=obs mean=mu min=min max=max std=sd
+16         skew=skewness kurt=kurtosis p1=p1 p5=p5 p25=p25 p50=p50
+17         p75=p75 p95=p95 p99=p99/NOINHERIT;
+18         run;
+19         data _summary;set _summary;
+20         format varnme $15.;
+21         varnme="&tmpvar";
+22         run;
+23         data _summary;retain varnme obs mu min max sd skewness kurtosis p1 p5 p25 p50 p75 p95 p99;
+24         set _summary;run;
+25         proc append base=&outnme data=_summary;run;
+26         %end;
+27         %mend;
+28
+29         /* caller: summary statistics for two mock bond variables */
+30         data bonds;
+31           do id=1 to 40;
+32             mretn=round(sin(id)*3+1,0.001);
+33             amihud=round(mod(id*7,13)/4+id/50,0.001);
+34             output;
+35           end;
+36           drop id;
+37         run;
+
+NOTE: The data set WORK.BONDS has 40 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+38
+39         %simpleSum(bonds,mretn amihud,sumout);
+
+NOTE: The data set WORK.SUMOUT has 0 observations and 15 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK._SUMMARY has 1 observations and 14 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 1 observations read from the data set WORK._SUMMARY.
+NOTE: The data set WORK._SUMMARY has 1 observations and 15 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 1 observations read from the data set WORK._SUMMARY.
+NOTE: The data set WORK._SUMMARY has 1 observations and 15 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: Appending WORK._SUMMARY to WORK.SUMOUT.
+NOTE: There were 1 observations read from the data set WORK._SUMMARY.
+NOTE: 1 observations added.
+NOTE: The data set WORK.SUMOUT has 1 observations and 15 variables.
+NOTE: PROCEDURE APPEND used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: The data set WORK._SUMMARY has 1 observations and 14 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 1 observations read from the data set WORK._SUMMARY.
+NOTE: The data set WORK._SUMMARY has 1 observations and 15 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 1 observations read from the data set WORK._SUMMARY.
+NOTE: The data set WORK._SUMMARY has 1 observations and 15 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: Appending WORK._SUMMARY to WORK.SUMOUT.
+NOTE: There were 1 observations read from the data set WORK._SUMMARY.
+NOTE: 1 observations added.
+NOTE: The data set WORK.SUMOUT has 2 observations and 15 variables.
+NOTE: PROCEDURE APPEND used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+40
+41         proc print data=sumout noobs;run;
+
+NOTE: There were 2 observations read from the data set WORK.SUMOUT.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
